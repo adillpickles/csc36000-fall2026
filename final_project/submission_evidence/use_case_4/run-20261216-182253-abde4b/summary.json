@@ -1,0 +1,214 @@
+{
+  "active_ai_worker_calls_at_stop": 0,
+  "case": 4,
+  "counts": {
+    "accepted_submissions": 60,
+    "ai_worker_completions": 60,
+    "ai_worker_starts": 60,
+    "completed": 60,
+    "offered": 60,
+    "owner_n0": 23,
+    "owner_n1": 14,
+    "owner_n2": 23,
+    "peak_ai_worker_active": 2,
+    "submitted": 60,
+    "transport_attempts": 60
+  },
+  "exploratory": false,
+  "fault_order": [],
+  "latency": {
+    "note": "Caller outcomes, including failures; pending work is reported separately.",
+    "p50": 0.552168,
+    "p95": 0.670701,
+    "samples": 60,
+    "unit": "simulated seconds"
+  },
+  "messaging": {
+    "counters": {
+      "peak_outbox": 0,
+      "processed": 180
+    },
+    "cursors": [],
+    "duplicate_usage_charges": 0,
+    "outbox_pending": 0,
+    "reader_lag": [
+      {
+        "partition": 0,
+        "pending_records": 0,
+        "reader": "metrics"
+      },
+      {
+        "partition": 1,
+        "pending_records": 0,
+        "reader": "metrics"
+      },
+      {
+        "partition": 2,
+        "pending_records": 0,
+        "reader": "metrics"
+      },
+      {
+        "partition": 0,
+        "pending_records": 0,
+        "reader": "memory"
+      },
+      {
+        "partition": 1,
+        "pending_records": 0,
+        "reader": "memory"
+      },
+      {
+        "partition": 2,
+        "pending_records": 0,
+        "reader": "memory"
+      },
+      {
+        "partition": 0,
+        "pending_records": 0,
+        "reader": "usage"
+      },
+      {
+        "partition": 1,
+        "pending_records": 0,
+        "reader": "usage"
+      },
+      {
+        "partition": 2,
+        "pending_records": 0,
+        "reader": "usage"
+      },
+      {
+        "partition": 0,
+        "pending_records": 0,
+        "reader": "execution"
+      },
+      {
+        "partition": 1,
+        "pending_records": 0,
+        "reader": "execution"
+      },
+      {
+        "partition": 2,
+        "pending_records": 0,
+        "reader": "execution"
+      }
+    ],
+    "retained_events": 0,
+    "state": {
+      "memory": {
+        "alpha:alpha-conversation-0": "{\"version\": 168, \"text\": \"Summary: ownership, replication, and recovery require explicit policies.\", \"deleted\": false, \"reference\": \"\"}",
+        "alpha:alpha-conversation-1": "{\"version\": 177, \"text\": \"Summary: ownership, replication, and recovery require explicit policies.\", \"deleted\": false, \"reference\": \"\"}",
+        "alpha:alpha-conversation-2": "{\"version\": 174, \"text\": \"Summary: ownership, replication, and recovery require explicit policies.\", \"deleted\": false, \"reference\": \"\"}",
+        "alpha:alpha-conversation-3": "{\"version\": 147, \"text\": \"Summary: ownership, replication, and recovery require explicit policies.\", \"deleted\": false, \"reference\": \"\"}",
+        "beta:beta-conversation-0": "{\"version\": 96, \"text\": \"Summary: ownership, replication, and recovery require explicit policies.\", \"deleted\": false, \"reference\": \"\"}",
+        "beta:beta-conversation-1": "{\"version\": 141, \"text\": \"Summary: ownership, replication, and recovery require explicit policies.\", \"deleted\": false, \"reference\": \"\"}",
+        "beta:beta-conversation-2": "{\"version\": 90, \"text\": \"Summary: ownership, replication, and recovery require explicit policies.\", \"deleted\": false, \"reference\": \"\"}",
+        "beta:beta-conversation-3": "{\"version\": 171, \"text\": \"Summary: ownership, replication, and recovery require explicit policies.\", \"deleted\": false, \"reference\": \"\"}"
+      },
+      "metrics": {
+        "alpha:0.000:10.000": "25",
+        "alpha:10.000:20.000": "24",
+        "alpha:20.000:30.000": "1",
+        "beta:0.000:10.000": "4",
+        "beta:10.000:20.000": "6"
+      },
+      "usage": {
+        "case-4-0000-0": "1",
+        "case-4-0001-0": "1",
+        "case-4-0002-0": "1",
+        "case-4-0003-0": "1",
+        "case-4-0004-0": "1",
+        "case-4-0005-0": "1",
+        "case-4-0006-0": "1",
+        "case-4-0007-0": "1",
+        "case-4-0008-0": "1",
+        "case-4-0009-0": "1",
+        "case-4-0010-0": "1",
+        "case-4-0011-0": "1",
+        "case-4-0012-0": "1",
+        "case-4-0013-0": "1",
+        "case-4-0014-0": "1",
+        "case-4-0015-0": "1",
+        "case-4-0016-0": "1",
+        "case-4-0017-0": "1",
+        "case-4-0018-0": "1",
+        "case-4-0019-0": "1",
+        "case-4-0020-0": "1",
+        "case-4-0021-0": "1",
+        "case-4-0022-0": "1",
+        "case-4-0023-0": "1",
+        "case-4-0024-0": "1",
+        "case-4-0025-0": "1",
+        "case-4-0026-0": "1",
+        "case-4-0027-0": "1",
+        "case-4-0028-0": "1",
+        "case-4-0029-0": "1",
+        "case-4-0030-0": "1",
+        "case-4-0031-0": "1",
+        "case-4-0032-0": "1",
+        "case-4-0033-0": "1",
+        "case-4-0034-0": "1",
+        "case-4-0035-0": "1",
+        "case-4-0036-0": "1",
+        "case-4-0037-0": "1",
+        "case-4-0038-0": "1",
+        "case-4-0039-0": "1",
+        "case-4-0040-0": "1",
+        "case-4-0041-0": "1",
+        "case-4-0042-0": "1",
+        "case-4-0043-0": "1",
+        "case-4-0044-0": "1",
+        "case-4-0045-0": "1",
+        "case-4-0046-0": "1",
+        "case-4-0047-0": "1",
+        "case-4-0048-0": "1",
+        "case-4-0049-0": "1",
+        "case-4-0050-0": "1",
+        "case-4-0051-0": "1",
+        "case-4-0052-0": "1",
+        "case-4-0053-0": "1",
+        "case-4-0054-0": "1",
+        "case-4-0055-0": "1",
+        "case-4-0056-0": "1",
+        "case-4-0057-0": "1",
+        "case-4-0058-0": "1",
+        "case-4-0059-0": "1"
+      }
+    },
+    "stored_results": 60,
+    "usage_charges": 60
+  },
+  "mitigation_order": [],
+  "pending_requests": 0,
+  "simulated_seconds": 80.0,
+  "tenant_counts": {
+    "alpha": {
+      "completed": 50,
+      "offered": 50
+    },
+    "beta": {
+      "completed": 10,
+      "offered": 10
+    }
+  },
+  "title": "AI document analysis",
+  "week06": {
+    "keys": {
+      "n0": 60,
+      "n1": 60,
+      "n2": 60
+    },
+    "leaders": {
+      "n0": "n2",
+      "n1": "n2",
+      "n2": "n2"
+    },
+    "operations": 120,
+    "rpc_count": 586,
+    "shared_labels": {
+      "n0": {},
+      "n1": {},
+      "n2": {}
+    }
+  }
+}
