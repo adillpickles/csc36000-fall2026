@@ -3,13 +3,13 @@
 - Student name: Adil Ahmed
 - Group: Group 2
 - Repository checkout commit: `281001951db072ecc8c2e4f7ccc3567da552b65b`
-- Final exam choice: individual presentation
+- Final exam choice: 100-question multiple-choice quiz
 
 All times in this report are simulated seconds, not real-world measurements.
 
 ## 1. My use case and its required outcomes
 
-> **[WRITE #1]** In your own words, 4–6 sentences: who uses this, what happens to one photo request, what must never happen, and what the simulator does not do (no real photos, no real AI).
+Two university departments use the labeling service on the same set of wildlife photographs. One department adds animal labels such as `bird`, and the other adds habitat labels such as `wetland`, so one photograph's record gets additions from both sides. A request goes to an AI worker, which returns a label. The service writes that label into the photograph's record, and the three storage computers keep copies of it. What must never happen is that one department's addition erases the other's, or that a repeated completion notice creates a second history entry for the same work. The simulator uses fixed example labels and simulated time; it does not look at real photographs or run an AI model.
 
 My case description and exact requirements are in [use_cases/use_case_3.md](use_cases/use_case_3.md).
 
@@ -45,10 +45,9 @@ Each run uses the same 60 requests and the same network partition (5 s to 25 s).
 
 Replacement loses labels even with no fault at all: 0/12 copies kept both labels in the [healthy starting run](submission_evidence/use_case_3/run-20261216-034324-ae4634/summary.json), compared with 12/12 in the [healthy merge run](submission_evidence/use_case_3/run-20261216-034326-465ab9/summary.json).
 
-> **[WRITE #2]** Conflict resolution: why does replacing lose a label even when nothing is broken? Why does merging fix it? What is the downside of merging?
+`APP_RECONCILE` replaces the old value with the new one, so the record keeps whichever update arrived last. Both departments write to the same photograph record, so even with no fault, one label overwrites the other. That is how the healthy starting run ended with 0 of 12 copies keeping both labels. `OP_CRDT` and `STATE_CRDT` treat the value as a set of comma separated labels and combine the additions into `bird,wetland`, and 12 of 12 copies kept both. The cost is that this merge only adds labels. It cannot remove or correct one, and it only works because the value here is a set of short tokens.
 
-
-> **[WRITE #3]** Write completion and leader replication: why do `ACK_QUORUM`, `ACK_ALL` and `SINGLE_LEADER` refuse additions during the split? Why did you choose `ACK_ONE` and `MULTI_LEADER`, and what risk do you accept?
+`ACK_QUORUM` needs 2 of 3 acknowledgments and `ACK_ALL` needs all 3. During the split n2 is unreachable, so a write that reaches n2 can only collect one acknowledgment, and once all three are needed every write during the split fails. With `SINGLE_LEADER` the other nodes must forward to the leader, and n2 cannot reach the leader while the link is cut. In the runs that changed one setting, acknowledged additions fell from 60 to 39 with `ACK_QUORUM`, 15 with `ACK_ALL`, and 39 with `SINGLE_LEADER`. I chose `ACK_ONE` and `MULTI_LEADER` because each side can still accept its department's additions during the split, and the merge repairs the copies afterwards. The risk is that a write is acknowledged when the accepting node stores it, before the other copies arrive. If that node lost its data before repair, the addition would be lost.
 
 ### All ten topics
 
@@ -65,7 +64,7 @@ Replacement loses labels even with no fault at all: 0/12 copies kept both labels
 | Leader election | `RAFT_STYLE` | `BULLY` | Outcome the same. [evidence](submission_evidence/use_case_3/run-20261216-034443-8cd9bb/summary.json) |
 | Atomic commit | `SINGLE_KEY_ONLY` | Not tested | This case does not run the two-record transaction, so this setting is not exercised. |
 
-> **[WRITE #4]** The topics that made no difference: in 3–5 sentences, why aren't partitioning, routing, replication mode, processing guarantees, session models, leader election and atomic commit central to this case?
+Here the shared data is one photograph's label set, so several of the ten topics do not decide the outcome. Partitioning and routing only choose which computer handles a write, and the two layouts and two routes produced the same results. Replication mode, processing guarantees, session models, leader election and atomic commit made no difference because this case has one step per label, no client read session and no two-record transaction, so those choices are never under pressure. Conflict resolution is the setting that decides whether both labels survive, which is why most of the experiments concentrated there.
 
 ## 3. Messaging and streaming
 
@@ -82,7 +81,7 @@ Messages carry completion notices ("this photo was labeled"). The archive activi
 | STREAM, no outbox | Message broker down 5–25 s | 0.42 s | 15 records (45 missing) | [summary](submission_evidence/use_case_3/run-20261216-034342-7107be/summary.json) |
 | STREAM, outbox on | Message broker down 5–25 s | 0.42 s | 60 records | [summary](submission_evidence/use_case_3/run-20261216-034343-5b88a7/summary.json) |
 
-> **[WRITE #5]** Why a stream for the completion notices instead of direct calls? What does the outbox do for you? What does using a stream cost?
+With a direct call the caller waits for the archive reader. When the reader was slowed to two seconds, the slowest response rose from 0.44 s to 2.42 s. With a stream it stayed at 0.42 s because the archive reads at its own pace. A stream also keeps the notices for later reading. The outbox saves the intention to publish alongside the saved result: without it, a broker outage left 45 of the 60 notices unsent (15 records reached the archive), and with it the archive ended with all 60 records. The cost is that the response no longer waits for the archive, so the history can lag behind an answer the user already has. A retained stream also keeps records until retention removes them.
 
 ### Getting requests to the AI worker
 
@@ -98,7 +97,7 @@ Same workload, protections and archive. Only the path the requests take changes.
 | Direct | Message broker down | 60/60 | 0.42 s | [summary](submission_evidence/use_case_3/run-20261216-034346-c3e357/summary.json) |
 | Through the stream | Message broker down | 30/60 | 15.0 s | [summary](submission_evidence/use_case_3/run-20261216-034345-d7aae4/summary.json) |
 
-> **[WRITE #6]** Why send requests directly instead of through the stream? What happens to a request if the broker is down, or if it waits past 15 seconds?
+Sending requests directly avoids the broker: the slowest response is 0.42 s direct against 4.54 s through the stream even in a healthy run, because a streamed request waits for one of the two consumers to take it. With documents slow, direct delivery still delivered 60/60 within 11.21 s, while through the stream only 41/60 made it in time. When the broker was down for 20 s, direct requests were unaffected (60/60 at 0.42 s), but through the stream only 30/60 completed and the rest timed out at 15 s. A request that waits past 15 s becomes an explicit timeout. The deadline stops the caller waiting, and expired queued work is discarded when the consumer reaches it.
 
 ### Normal demand compared with a surge
 
@@ -111,20 +110,19 @@ This is an extra investigation. `surge` is not on the case 3 problem menu. It ad
 | With protections | Normal | 60/60 | none | [summary](submission_evidence/use_case_3/matrix-20261216-034333-005c04/00-baseline/summary.json) |
 | With protections | Surge | 150/150 | none | [summary](submission_evidence/use_case_3/run-20261216-034348-889ec7/summary.json) |
 
-> **[WRITE #7]** What did the surge do without protections, and what did the waiting queue change?
+During the surge the service was offered 150 requests instead of 60. Without protections, 118 completed and 32 were refused as overloaded, because the fixed rotation kept picking a worker that was already full. With the deadline, queue and retries, all 150 completed and the slowest response was 0.54 s. The waiting queue held requests until one of the four application worker slots was free instead of refusing them at once, and retry moved a request on to another AI worker when the chosen one was busy. It did not make the AI workers faster; it only turned refusals into short waits.
 
 ## 4. My three problems and predictions
 
 | Problem | What happens | CLI name | My prediction |
 | --- | --- | --- | --- |
-| A | Network partition: storage computer n2 cannot talk to n0 or n1, so the two departments' copies drift apart | `network-split` | [PREDICTION A] |
-| B | Timeouts / Progressive Collapse: document preparation takes 3 extra seconds and ties up the AI workers | `slow-documents` | [PREDICTION B] |
-| C | Delivery guarantees / Idempotent operations: the same completion notice arrives twice | `duplicate-events` | [PREDICTION C] |
+| A | Network partition: storage computer n2 cannot talk to n0 or n1, so the two departments' copies drift apart | `network-split` | A network split alone should not fail any request when merging is on: both sides keep accepting and the copies catch up after 25 s. |
+| B | Timeouts / Progressive Collapse: document preparation takes 3 extra seconds and ties up the AI workers | `slow-documents` | Slow documents should saturate the four AI worker slots, so I expected many requests to be refused as overloaded. |
+| C | Delivery guarantees / Idempotent operations: the same completion notice arrives twice | `duplicate-events` | Responses should be fine, but the archive should get more records than events, because nothing removes duplicate notices. |
 
 Both essential single-problem checks for this case (network partition and duplicate delivery) are in my matrix.
 
-
-> **[WRITE #8]** Why do these three problems matter to the two departments? One sentence each.
+Network partition: while n2 is cut off, each department's addition can land on a different copy, so a label is only safe if the copies are merged after the split ends. Slow documents: preparation holds AI worker slots for three extra seconds, so the departments' requests wait or fail instead of getting their labels within 15 s. Duplicate events: the same completion notice processed twice adds a second history entry for the same work, so the archive no longer matches the 60 photos.
 
 ## 5. Experiments and evidence
 
@@ -146,26 +144,26 @@ python final_project/distributed_ai_lab.py matrix --use-case 3 --duration 60s --
 
 | Schedule | Prediction | Without protections | With protections |
 | --- | --- | --- | --- |
-| No problem | [PREDICTION] | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/00-baseline/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/00-baseline/summary.json) |
-| A | [PREDICTION] | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/01-network-split/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/01-network-split/summary.json) |
-| B | [PREDICTION] | **Fail.** 41/60 successful, slowest 3.41 s, 41 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/02-slow-documents/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/02-slow-documents/summary.json) |
-| C | [PREDICTION] | **Fail.** 60/60 successful, slowest 0.42 s, 105 records (45 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/03-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/03-duplicate-events/summary.json) |
-| A → B | [PREDICTION] | **Fail.** 45/60 successful, slowest 3.42 s, 45 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/04-network-split-then-slow-documents/summary.json) | **Pass.** 60/60 successful, slowest 9.47 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/04-network-split-then-slow-documents/summary.json) |
-| B → A | [PREDICTION] | **Fail.** 41/60 successful, slowest 3.41 s, 41 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/06-slow-documents-then-network-split/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/06-slow-documents-then-network-split/summary.json) |
-| A → C | [PREDICTION] | **Fail.** 60/60 successful, slowest 0.42 s, 91 records (31 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/05-network-split-then-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/05-network-split-then-duplicate-events/summary.json) |
-| C → A | [PREDICTION] | **Fail.** 60/60 successful, slowest 0.42 s, 105 records (45 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/08-duplicate-events-then-network-split/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/08-duplicate-events-then-network-split/summary.json) |
-| B → C | [PREDICTION] | **Fail.** 41/60 successful, slowest 3.41 s, 61 records (20 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/07-slow-documents-then-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/07-slow-documents-then-duplicate-events/summary.json) |
-| C → B | [PREDICTION] | **Fail.** 45/60 successful, slowest 3.42 s, 75 records (30 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/09-duplicate-events-then-slow-documents/summary.json) | **Pass.** 60/60 successful, slowest 9.47 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/09-duplicate-events-then-slow-documents/summary.json) |
-| A → B → C | [PREDICTION] | **Fail.** 45/60 successful, slowest 3.42 s, 56 records (11 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/10-network-split-then-slow-documents-then-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 9.47 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/10-network-split-then-slow-documents-then-duplicate-events/summary.json) |
-| A → C → B | [PREDICTION] | **Fail.** 53/60 successful, slowest 3.42 s, 77 records (24 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/11-network-split-then-duplicate-events-then-slow-documents/summary.json) | **Pass.** 59/60 successful, slowest 5.11 s, 59 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/11-network-split-then-duplicate-events-then-slow-documents/summary.json) |
-| B → A → C | [PREDICTION] | **Fail.** 41/60 successful, slowest 3.41 s, 54 records (13 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/12-slow-documents-then-network-split-then-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/12-slow-documents-then-network-split-then-duplicate-events/summary.json) |
-| B → C → A | [PREDICTION] | **Fail.** 41/60 successful, slowest 3.41 s, 61 records (20 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/13-slow-documents-then-duplicate-events-then-network-split/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/13-slow-documents-then-duplicate-events-then-network-split/summary.json) |
-| C → A → B | [PREDICTION] | **Fail.** 53/60 successful, slowest 3.42 s, 91 records (38 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/14-duplicate-events-then-network-split-then-slow-documents/summary.json) | **Pass.** 59/60 successful, slowest 5.11 s, 59 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/14-duplicate-events-then-network-split-then-slow-documents/summary.json) |
-| C → B → A | [PREDICTION] | **Fail.** 45/60 successful, slowest 3.42 s, 75 records (30 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/15-duplicate-events-then-slow-documents-then-network-split/summary.json) | **Pass.** 60/60 successful, slowest 9.47 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/15-duplicate-events-then-slow-documents-then-network-split/summary.json) |
+| No problem | Pass both | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/00-baseline/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/00-baseline/summary.json) |
+| A | Pass both | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/01-network-split/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/01-network-split/summary.json) |
+| B | Fail unprotected; pass protected | **Fail.** 41/60 successful, slowest 3.41 s, 41 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/02-slow-documents/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/02-slow-documents/summary.json) |
+| C | Fail unprotected; pass protected | **Fail.** 60/60 successful, slowest 0.42 s, 105 records (45 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/03-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/03-duplicate-events/summary.json) |
+| A → B | Fail unprotected (like B alone); pass protected | **Fail.** 45/60 successful, slowest 3.42 s, 45 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/04-network-split-then-slow-documents/summary.json) | **Pass.** 60/60 successful, slowest 9.47 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/04-network-split-then-slow-documents/summary.json) |
+| B → A | Fail unprotected; pass protected | **Fail.** 41/60 successful, slowest 3.41 s, 41 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/06-slow-documents-then-network-split/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/06-slow-documents-then-network-split/summary.json) |
+| A → C | Fail unprotected; pass protected | **Fail.** 60/60 successful, slowest 0.42 s, 91 records (31 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/05-network-split-then-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/05-network-split-then-duplicate-events/summary.json) |
+| C → A | Fail unprotected; pass protected | **Fail.** 60/60 successful, slowest 0.42 s, 105 records (45 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/08-duplicate-events-then-network-split/summary.json) | **Pass.** 60/60 successful, slowest 0.42 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/08-duplicate-events-then-network-split/summary.json) |
+| B → C | Fail unprotected; pass protected | **Fail.** 41/60 successful, slowest 3.41 s, 61 records (20 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/07-slow-documents-then-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/07-slow-documents-then-duplicate-events/summary.json) |
+| C → B | Fail unprotected; pass protected | **Fail.** 45/60 successful, slowest 3.42 s, 75 records (30 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/09-duplicate-events-then-slow-documents/summary.json) | **Pass.** 60/60 successful, slowest 9.47 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/09-duplicate-events-then-slow-documents/summary.json) |
+| A → B → C | Fail unprotected; pass protected | **Fail.** 45/60 successful, slowest 3.42 s, 56 records (11 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/10-network-split-then-slow-documents-then-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 9.47 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/10-network-split-then-slow-documents-then-duplicate-events/summary.json) |
+| A → C → B | Fail unprotected; pass protected | **Fail.** 53/60 successful, slowest 3.42 s, 77 records (24 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/11-network-split-then-duplicate-events-then-slow-documents/summary.json) | **Pass.** 59/60 successful, slowest 5.11 s, 59 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/11-network-split-then-duplicate-events-then-slow-documents/summary.json) |
+| B → A → C | Fail unprotected; pass protected | **Fail.** 41/60 successful, slowest 3.41 s, 54 records (13 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/12-slow-documents-then-network-split-then-duplicate-events/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/12-slow-documents-then-network-split-then-duplicate-events/summary.json) |
+| B → C → A | Fail unprotected; pass protected | **Fail.** 41/60 successful, slowest 3.41 s, 61 records (20 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/13-slow-documents-then-duplicate-events-then-network-split/summary.json) | **Pass.** 60/60 successful, slowest 11.21 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/13-slow-documents-then-duplicate-events-then-network-split/summary.json) |
+| C → A → B | Fail unprotected; pass protected | **Fail.** 53/60 successful, slowest 3.42 s, 91 records (38 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/14-duplicate-events-then-network-split-then-slow-documents/summary.json) | **Pass.** 59/60 successful, slowest 5.11 s, 59 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/14-duplicate-events-then-network-split-then-slow-documents/summary.json) |
+| C → B → A | Fail unprotected; pass protected | **Fail.** 45/60 successful, slowest 3.42 s, 75 records (30 duplicates). [evidence](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/15-duplicate-events-then-slow-documents-then-network-split/summary.json) | **Pass.** 60/60 successful, slowest 9.47 s, 60 records. [evidence](submission_evidence/use_case_3/matrix-20261216-034333-005c04/15-duplicate-events-then-slow-documents-then-network-split/summary.json) |
 
 Without protections, 2 of 16 schedules met every requirement. With protections, 16 of 16 did.
 
-> **[WRITE #9]** What explains the pattern? Cover: what B broke and how it was fixed, what C broke and how it was fixed, and why the order of the problems changes the numbers. Compare with your predictions, including anything you got wrong.
+B is what broke the response target. With document preparation taking about 3.3 s instead of 0.35 s, the two AI workers with two slots each could not serve three arrivals a second, and the worker chosen by fixed rotation refused what it could not take: 19 of 60 requests were overloaded and 41 succeeded. Retry alone stayed at 41/60, queue alone reached 44/60, and only the full chain let each request wait for a slot and then try another worker, after which all 60 finished within 11.21 s. C broke the archive instead: without the inbox every repeated notice was processed again, so a C schedule had up to 105 archive records for 60 photos (45 repeats), and with the inbox on every C schedule ended at 60 records. The order changes the numbers because the faults start 5 s apart and all end at 25 s: B at 5, 10 or 15 s gives 41, 45 or 53 successes, and C's duplicate count depends on how long C is active and how many requests complete while it is on: 45 when C runs alone for the full 20 s, down to 11 to 13 when C starts at 15 s. A never caused a failure by itself; it only shifted when B or C started. I predicted B and C correctly, but I got the count wrong for A to B: I expected it to match B alone at 41/60 and it was 45/60, because B started at 10 s, not 5 s.
 
 ## 6. Protection order
 
@@ -208,7 +206,7 @@ The swapped order fails the 57 of 60 target in every schedule tested.
 python final_project/distributed_ai_lab.py run --use-case 3 --duration 60s --event-use archive --messaging-streaming STREAM --messaging-use events --conflicts OP_CRDT --inbox on --outbox on --mitigation deadline --mitigation retry --mitigation queue --deadline 15s --max-attempts 3 --backoff exponential --jitter on --fault slow-documents@5s --fault network-split@10s --fault duplicate-events@15s --recover-at 25s
 ```
 
-> **[WRITE #10]** Why does the order matter? What does each request keep or give up while it waits to retry? Which limit runs out first in each order: the 3 tries or the 15 seconds?
+With `deadline`, `queue`, `retry`, a request gets one of the four queue slots and keeps it while it retries. The slot is held through the exponential backoff, so other requests wait, and the request does not have to queue again for each attempt. With `deadline`, `retry`, `queue`, the retry is outside, so every attempt goes back through the queue. The request gives up its place between attempts and competes again with new arrivals. In the runs, that cost is visible. The normal order never ran out of either budget: the slowest success was 11.21 s and at most three attempts were used. In the swapped order the three attempts run out first for 7 requests, which fail as overloaded 6 to 13 s after arriving, and one more request hits the 15 s deadline. The queue inside the retry is what makes the attempts cheap; without it they are used up in a few seconds while the queue is full.
 
 ## 7. Recovery and streaming investigation
 
@@ -234,7 +232,7 @@ Requests go through the stream while documents are slow. The AI workers are the 
 
 Under duplicate delivery the archive held 105 records for 60 photos [without the inbox](submission_evidence/use_case_3/matrix-20261216-034329-b7c5ec/03-duplicate-events/summary.json), and 60 with [only the inbox turned on](submission_evidence/use_case_3/run-20261216-034339-b1c55e/summary.json).
 
-> **[WRITE #11]** Why wasn't the saved reading position enough to recover after the crash? Why did more partitions and consumers help? Why is "delivered" not the same as "processed once"?
+After the crash the saved reading position only says where in the stream to continue; it does not restore the records the archive had already built from earlier events. With `--state-recovery none` the archive ended with 46 records (14 missing), while `--state-recovery changelog` rebuilt its local state from the change log and ended at 60. More partitions and consumers helped because a consumer handles one message at a time across all the partitions it owns: 2 consumers meant only two requests could be in the stream at once, and with slow documents 41/60 succeeded; 6 partitions with 6 consumers allowed six at once and 58/60 succeeded. Delivery is not processing: the broker handing the same notice over again makes the reader handle it again. Under duplicate delivery the archive had 105 records for 60 photos without the inbox and 60 with it, even though the number of deliveries was the same.
 
 ## 8. Recommendation and limitations
 
@@ -246,16 +244,17 @@ python final_project/distributed_ai_lab.py matrix --use-case 3 --duration 60s --
 
 Every fixed requirement was **met** in all 16 schedules (section 1).
 
-> **[WRITE #12]** What do you recommend and why? Name at least two weaknesses, and one situation where you would choose differently.
+I recommend the configuration in the code block above. A merge mode such as `OP_CRDT` is what makes both departments' labels survive on the same record, `ACK_ONE` with `MULTI_LEADER` keeps both sides accepting during a partition, the stream plus outbox and inbox delivers every completion notice to the archive once, and the deadline, queue and retry chain meets the 15 s response target in all 16 schedules (slowest 11.21 s). Two weaknesses remain. First, `OP_CRDT` merges comma separated labels and cannot remove a label. `ACK_ONE` also means a successful answer can sit on one node until repair runs, so a node that failed before repair would lose the addition. Second, the margin on slow documents is small: 11.21 s against a 15 s limit, and two schedules still had one overload refusal each (59/60), so a longer slowdown or one less worker slot would fail the 95% target. I would choose differently for a service where labels can be withdrawn or where an acknowledged write must never be lost: there I would use a quorum write with a single leader and accept refusals during a partition.
 
 ## 9. Individual contribution and sources
 
-> **[WRITE #13]** What you personally did, and any help you had.
+I picked use case 3 for my individual report and chose the final configuration. I ran the experiments, checked the result files the report links to, and did the analysis in sections 2 to 7. My other group members worked on their own use cases and did not contribute to this report.
 
 Sources:
 
 - [Case 3 description](use_cases/use_case_3.md), [project README](README.md), [lab reference](LAB_REFERENCE.md) and [terminology guide](TERMINOLOGY.md)
 - [How the lab compares with real AI services](REAL_AI_SERVICES.md)
-- [ADD: the course readings you actually used]
+- Resilience study guide: `StudyGuide-TopicsInResilience.pdf` and `ResilienceStudyGuideOverview.pdf`
+- Messaging and streaming outline: `Week_07_Messaging_Streaming_and_Event_Driven_Systems_Outline.docx`
 
 All evidence is in [submission_evidence/use_case_3/](submission_evidence/use_case_3/).
