@@ -1,0 +1,451 @@
+[
+  {
+    "directory": "00-baseline",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "entered_deadline": 60,
+      "entered_queue": 60,
+      "peak_queue:all": 1,
+      "entered_attempt-timeout": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 1,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 19,
+      "completed": 60,
+      "owner_n0": 23,
+      "owner_n1": 18
+    },
+    "pending_requests": 0,
+    "fault_order": []
+  },
+  {
+    "directory": "01-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "entered_deadline": 60,
+      "entered_queue": 60,
+      "peak_queue:all": 1,
+      "entered_attempt-timeout": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 1,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 15,
+      "owner_n2": 8,
+      "completed": 15,
+      "owner_n0": 3,
+      "owner_n1": 4,
+      "remote_cancellations": 45,
+      "timed-out": 45
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow"
+    ]
+  },
+  {
+    "directory": "02-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "entered_deadline": 240,
+      "entered_queue": 240,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 240,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 240,
+      "ai_worker_completions": 240,
+      "owner_n2": 68,
+      "completed": 240,
+      "owner_n0": 91,
+      "owner_n1": 81,
+      "peak_waiting": 1
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge"
+    ]
+  },
+  {
+    "directory": "03-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "entered_deadline": 60,
+      "entered_queue": 60,
+      "peak_queue:all": 1,
+      "entered_attempt-timeout": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 1,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 19,
+      "completed": 60,
+      "owner_n0": 23,
+      "owner_n1": 18
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events"
+    ]
+  },
+  {
+    "directory": "04-ai-worker-slow-then-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 180,
+      "submitted": 180,
+      "entered_deadline": 180,
+      "entered_queue": 180,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 180,
+      "transport_attempts": 180,
+      "ai_worker_starts": 180,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 180,
+      "ai_worker_completions": 15,
+      "owner_n2": 8,
+      "completed": 15,
+      "owner_n0": 3,
+      "owner_n1": 4,
+      "remote_cancellations": 165,
+      "timed-out": 165,
+      "peak_waiting": 2
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow",
+      "surge"
+    ]
+  },
+  {
+    "directory": "05-ai-worker-slow-then-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "entered_deadline": 60,
+      "entered_queue": 60,
+      "peak_queue:all": 1,
+      "entered_attempt-timeout": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 1,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 15,
+      "owner_n2": 8,
+      "completed": 15,
+      "owner_n0": 3,
+      "owner_n1": 4,
+      "remote_cancellations": 45,
+      "timed-out": 45
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow",
+      "late-events"
+    ]
+  },
+  {
+    "directory": "06-surge-then-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "entered_deadline": 240,
+      "entered_queue": 240,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 240,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 240,
+      "ai_worker_completions": 90,
+      "owner_n2": 26,
+      "completed": 90,
+      "owner_n0": 34,
+      "owner_n1": 30,
+      "peak_waiting": 2,
+      "remote_cancellations": 150,
+      "timed-out": 150
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge",
+      "ai-worker-slow"
+    ]
+  },
+  {
+    "directory": "07-surge-then-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "entered_deadline": 240,
+      "entered_queue": 240,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 240,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 240,
+      "ai_worker_completions": 240,
+      "owner_n2": 68,
+      "completed": 240,
+      "owner_n0": 91,
+      "owner_n1": 81,
+      "peak_waiting": 1
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge",
+      "late-events"
+    ]
+  },
+  {
+    "directory": "08-late-events-then-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "entered_deadline": 60,
+      "entered_queue": 60,
+      "peak_queue:all": 1,
+      "entered_attempt-timeout": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 1,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 30,
+      "owner_n2": 12,
+      "completed": 30,
+      "owner_n0": 8,
+      "owner_n1": 10,
+      "remote_cancellations": 30,
+      "timed-out": 30
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events",
+      "ai-worker-slow"
+    ]
+  },
+  {
+    "directory": "09-late-events-then-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 180,
+      "submitted": 180,
+      "entered_deadline": 180,
+      "entered_queue": 180,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 180,
+      "transport_attempts": 180,
+      "ai_worker_starts": 180,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 180,
+      "ai_worker_completions": 180,
+      "owner_n2": 54,
+      "completed": 180,
+      "owner_n0": 65,
+      "owner_n1": 61,
+      "peak_waiting": 1
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events",
+      "surge"
+    ]
+  },
+  {
+    "directory": "10-ai-worker-slow-then-surge-then-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 180,
+      "submitted": 180,
+      "entered_deadline": 180,
+      "entered_queue": 180,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 180,
+      "transport_attempts": 180,
+      "ai_worker_starts": 180,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 180,
+      "ai_worker_completions": 15,
+      "owner_n2": 8,
+      "completed": 15,
+      "owner_n0": 3,
+      "owner_n1": 4,
+      "remote_cancellations": 165,
+      "timed-out": 165,
+      "peak_waiting": 2
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow",
+      "surge",
+      "late-events"
+    ]
+  },
+  {
+    "directory": "11-ai-worker-slow-then-late-events-then-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 120,
+      "submitted": 120,
+      "entered_deadline": 120,
+      "entered_queue": 120,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 120,
+      "transport_attempts": 120,
+      "ai_worker_starts": 120,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 120,
+      "ai_worker_completions": 15,
+      "owner_n2": 8,
+      "completed": 15,
+      "owner_n0": 3,
+      "owner_n1": 4,
+      "remote_cancellations": 105,
+      "timed-out": 105,
+      "peak_waiting": 2
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow",
+      "late-events",
+      "surge"
+    ]
+  },
+  {
+    "directory": "12-surge-then-ai-worker-slow-then-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "entered_deadline": 240,
+      "entered_queue": 240,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 240,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 240,
+      "ai_worker_completions": 90,
+      "owner_n2": 26,
+      "completed": 90,
+      "owner_n0": 34,
+      "owner_n1": 30,
+      "peak_waiting": 2,
+      "remote_cancellations": 150,
+      "timed-out": 150
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge",
+      "ai-worker-slow",
+      "late-events"
+    ]
+  },
+  {
+    "directory": "13-surge-then-late-events-then-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "entered_deadline": 240,
+      "entered_queue": 240,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 240,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 240,
+      "ai_worker_completions": 165,
+      "owner_n2": 41,
+      "completed": 165,
+      "owner_n0": 68,
+      "owner_n1": 56,
+      "peak_waiting": 2,
+      "remote_cancellations": 75,
+      "timed-out": 75
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge",
+      "late-events",
+      "ai-worker-slow"
+    ]
+  },
+  {
+    "directory": "14-late-events-then-ai-worker-slow-then-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 120,
+      "submitted": 120,
+      "entered_deadline": 120,
+      "entered_queue": 120,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 120,
+      "transport_attempts": 120,
+      "ai_worker_starts": 120,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 120,
+      "ai_worker_completions": 30,
+      "owner_n2": 12,
+      "completed": 30,
+      "owner_n0": 8,
+      "owner_n1": 10,
+      "remote_cancellations": 90,
+      "timed-out": 90,
+      "peak_waiting": 2
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events",
+      "ai-worker-slow",
+      "surge"
+    ]
+  },
+  {
+    "directory": "15-late-events-then-surge-then-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 180,
+      "submitted": 180,
+      "entered_deadline": 180,
+      "entered_queue": 180,
+      "peak_queue:all": 4,
+      "entered_attempt-timeout": 180,
+      "transport_attempts": 180,
+      "ai_worker_starts": 180,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 180,
+      "ai_worker_completions": 105,
+      "owner_n2": 27,
+      "completed": 105,
+      "owner_n0": 42,
+      "owner_n1": 36,
+      "peak_waiting": 2,
+      "remote_cancellations": 75,
+      "timed-out": 75
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events",
+      "surge",
+      "ai-worker-slow"
+    ]
+  }
+]
