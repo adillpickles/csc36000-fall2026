@@ -7,7 +7,7 @@ Reports are due on `main` by December 16, 2026, at 6:30 p.m.
 | --- | --- | --- |
 | Adil Ahmed | 3 — AI wildlife labeling | `final_project/use_case_3.md` |
 | Amanda Farghli | Not claimed yet | |
-| Almasur Antor | Not claimed yet | |
+| Almasur Antor | 1 — AI lecture captions | `final_project/use_case_1.md` |
 | Mamuna Chaudhry | 2 — AI writing assistant | `final_project/use_case_2.md` |
 | Oluwadamilola Babajide | Not claimed yet | |
 
@@ -15,7 +15,7 @@ Reports are due on `main` by December 16, 2026, at 6:30 p.m.
 
 | Use case | Status |
 | --- | --- |
-| [1 — AI lecture captions](use_cases/use_case_1.md) | Open |
+| [1 — AI lecture captions](use_cases/use_case_1.md) | Taken by Almasur |
 | [2 — AI writing assistant](use_cases/use_case_2.md) | Taken by Mamuna |
 | [3 — AI wildlife labeling](use_cases/use_case_3.md) | Taken by Adil |
 | [4 — AI document analysis](use_cases/use_case_4.md) | Open |
