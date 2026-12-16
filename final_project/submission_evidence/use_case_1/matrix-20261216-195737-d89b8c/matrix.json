@@ -1,0 +1,370 @@
+[
+  {
+    "directory": "00-baseline",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 1,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 19,
+      "completed": 60,
+      "owner_n0": 23,
+      "owner_n1": 18
+    },
+    "pending_requests": 0,
+    "fault_order": []
+  },
+  {
+    "directory": "01-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 19,
+      "completed": 60,
+      "owner_n0": 23,
+      "owner_n1": 18
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow"
+    ]
+  },
+  {
+    "directory": "02-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 240,
+      "peak_ai_worker_active": 5,
+      "accepted_submissions": 240,
+      "ai_worker_completions": 240,
+      "owner_n2": 68,
+      "completed": 240,
+      "owner_n0": 91,
+      "owner_n1": 81
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge"
+    ]
+  },
+  {
+    "directory": "03-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 1,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 19,
+      "completed": 60,
+      "owner_n0": 23,
+      "owner_n1": 18
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events"
+    ]
+  },
+  {
+    "directory": "04-ai-worker-slow-then-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 180,
+      "submitted": 180,
+      "transport_attempts": 180,
+      "ai_worker_starts": 84,
+      "peak_ai_worker_active": 6,
+      "accepted_submissions": 84,
+      "ai_worker_completions": 84,
+      "owner_n2": 29,
+      "completed": 84,
+      "owner_n0": 24,
+      "owner_n1": 31,
+      "runner_rejections": 96,
+      "overloaded": 96
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow",
+      "surge"
+    ]
+  },
+  {
+    "directory": "05-ai-worker-slow-then-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 19,
+      "completed": 60,
+      "owner_n0": 23,
+      "owner_n1": 18
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow",
+      "late-events"
+    ]
+  },
+  {
+    "directory": "06-surge-then-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 144,
+      "peak_ai_worker_active": 6,
+      "accepted_submissions": 144,
+      "ai_worker_completions": 144,
+      "owner_n2": 43,
+      "completed": 144,
+      "owner_n0": 50,
+      "owner_n1": 51,
+      "runner_rejections": 96,
+      "overloaded": 96
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge",
+      "ai-worker-slow"
+    ]
+  },
+  {
+    "directory": "07-surge-then-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 240,
+      "peak_ai_worker_active": 5,
+      "accepted_submissions": 240,
+      "ai_worker_completions": 240,
+      "owner_n2": 68,
+      "completed": 240,
+      "owner_n0": 91,
+      "owner_n1": 81
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge",
+      "late-events"
+    ]
+  },
+  {
+    "directory": "08-late-events-then-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 60,
+      "submitted": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 19,
+      "completed": 60,
+      "owner_n0": 23,
+      "owner_n1": 18
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events",
+      "ai-worker-slow"
+    ]
+  },
+  {
+    "directory": "09-late-events-then-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 180,
+      "submitted": 180,
+      "transport_attempts": 180,
+      "ai_worker_starts": 180,
+      "peak_ai_worker_active": 5,
+      "accepted_submissions": 180,
+      "ai_worker_completions": 180,
+      "owner_n2": 54,
+      "completed": 180,
+      "owner_n0": 65,
+      "owner_n1": 61
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events",
+      "surge"
+    ]
+  },
+  {
+    "directory": "10-ai-worker-slow-then-surge-then-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 180,
+      "submitted": 180,
+      "transport_attempts": 180,
+      "ai_worker_starts": 84,
+      "peak_ai_worker_active": 6,
+      "accepted_submissions": 84,
+      "ai_worker_completions": 84,
+      "owner_n2": 29,
+      "completed": 84,
+      "owner_n0": 24,
+      "owner_n1": 31,
+      "runner_rejections": 96,
+      "overloaded": 96
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow",
+      "surge",
+      "late-events"
+    ]
+  },
+  {
+    "directory": "11-ai-worker-slow-then-late-events-then-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 120,
+      "submitted": 120,
+      "transport_attempts": 120,
+      "ai_worker_starts": 74,
+      "peak_ai_worker_active": 6,
+      "accepted_submissions": 74,
+      "ai_worker_completions": 74,
+      "owner_n2": 25,
+      "completed": 74,
+      "owner_n0": 26,
+      "owner_n1": 23,
+      "runner_rejections": 46,
+      "overloaded": 46
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "ai-worker-slow",
+      "late-events",
+      "surge"
+    ]
+  },
+  {
+    "directory": "12-surge-then-ai-worker-slow-then-late-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 144,
+      "peak_ai_worker_active": 6,
+      "accepted_submissions": 144,
+      "ai_worker_completions": 144,
+      "owner_n2": 43,
+      "completed": 144,
+      "owner_n0": 50,
+      "owner_n1": 51,
+      "runner_rejections": 96,
+      "overloaded": 96
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge",
+      "ai-worker-slow",
+      "late-events"
+    ]
+  },
+  {
+    "directory": "13-surge-then-late-events-then-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 240,
+      "submitted": 240,
+      "transport_attempts": 240,
+      "ai_worker_starts": 195,
+      "peak_ai_worker_active": 6,
+      "accepted_submissions": 195,
+      "ai_worker_completions": 195,
+      "owner_n2": 52,
+      "completed": 195,
+      "owner_n0": 79,
+      "owner_n1": 64,
+      "runner_rejections": 45,
+      "overloaded": 45
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "surge",
+      "late-events",
+      "ai-worker-slow"
+    ]
+  },
+  {
+    "directory": "14-late-events-then-ai-worker-slow-then-surge",
+    "exploratory": false,
+    "counts": {
+      "offered": 120,
+      "submitted": 120,
+      "transport_attempts": 120,
+      "ai_worker_starts": 74,
+      "peak_ai_worker_active": 6,
+      "accepted_submissions": 74,
+      "ai_worker_completions": 74,
+      "owner_n2": 25,
+      "completed": 74,
+      "owner_n0": 26,
+      "owner_n1": 23,
+      "runner_rejections": 46,
+      "overloaded": 46
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events",
+      "ai-worker-slow",
+      "surge"
+    ]
+  },
+  {
+    "directory": "15-late-events-then-surge-then-ai-worker-slow",
+    "exploratory": false,
+    "counts": {
+      "offered": 180,
+      "submitted": 180,
+      "transport_attempts": 180,
+      "ai_worker_starts": 135,
+      "peak_ai_worker_active": 6,
+      "accepted_submissions": 135,
+      "ai_worker_completions": 135,
+      "owner_n2": 38,
+      "completed": 135,
+      "owner_n0": 53,
+      "owner_n1": 44,
+      "runner_rejections": 45,
+      "overloaded": 45
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "late-events",
+      "surge",
+      "ai-worker-slow"
+    ]
+  }
+]
