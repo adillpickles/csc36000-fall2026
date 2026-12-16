@@ -9,7 +9,7 @@ Reports are due on `main` by December 16, 2026, at 6:30 p.m.
 | Amanda Farghli | Not claimed yet | |
 | Almasur Antor | 1 — AI lecture captions | `final_project/use_case_1.md` |
 | Mamuna Chaudhry | 2 — AI writing assistant | `final_project/use_case_2.md` |
-| Oluwadamilola Babajide | 4 - AI document analysis | |
+| Oluwadamilola Babajide | 4 - AI document analysis |`final_project/use_case_4.md`|
 
 ## Use cases
 
